@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+
+# Models
+nlp-service/models/*.pkl
+
+# Node
+frontend/node_modules/
+frontend/build/
+
+# OS
+.DS_Store
