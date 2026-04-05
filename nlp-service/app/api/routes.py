@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.core.service import predict
@@ -25,16 +26,22 @@ class PredictResponse(BaseModel):
 
 
 @router.post("/classify", response_model=PredictResponse)
-def classify(input: TextInput):
+async def classify(input: TextInput):
     try:
-        return predict(input.text)
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, predict, input.text)
     except FileNotFoundError as e:
         raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/classify/batch", response_model=list[PredictResponse])
-def classify_batch(input: BatchInput):
+async def classify_batch(input: BatchInput):
     try:
-        return [predict(text) for text in input.texts]
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, lambda: [predict(t) for t in input.texts])
     except FileNotFoundError as e:
         raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

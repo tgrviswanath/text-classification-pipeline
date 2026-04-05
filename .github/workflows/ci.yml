@@ -15,12 +15,20 @@ jobs:
       - uses: actions/setup-python@v4
         with:
           python-version: "3.10"
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: ${{ runner.os }}-pip-
       - name: Install & train
         run: |
           cd nlp-service
-          pip install -r requirements.txt pytest
+          pip install -r requirements.txt pytest ruff
           python -m spacy download en_core_web_sm
           python train.py
+      - name: Lint
+        run: cd nlp-service && ruff check .
       - name: Test nlp-service
         run: pytest tests/nlp-service/ -v
 
@@ -31,6 +39,12 @@ jobs:
       - uses: actions/setup-python@v4
         with:
           python-version: "3.10"
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: ${{ runner.os }}-pip-
       - name: Install backend
         run: |
           cd backend
